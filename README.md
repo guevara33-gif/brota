@@ -19,7 +19,7 @@ Brota es una app móvil para crear hábitos pequeños, marcarlos cada día y ver
 
 1. **Login:** correo y contraseña, mostrar/ocultar contraseña, recuperar contraseña.
 2. **Registro:** nombre, correo, contraseña con medidor de fuerza y confirmación.
-3. **Inicio > Hoy (funcionalidad principal):** saludo, anillo de progreso del día, lista de hábitos con botón para marcarlos, racha 🔥, avance semanal y los últimos 7 días.
+3. **Inicio > Hoy (funcionalidad principal):** saludo, anillo de progreso del día, lista de hábitos con botón para marcarlos, racha , avance semanal y los últimos 7 días.
 4. **Inicio > Progreso:** mejor racha, % de cumplimiento en 30 días, mapa de calor de 4 semanas, metas semanales y perfil con cierre de sesión.
 5. **Nuevo/Editar hábito:** nombre (con sugerencias), ícono, color, meta semanal (1–7 días) y eliminar.
 
