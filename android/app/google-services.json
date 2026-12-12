@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "982794607693",
+    "project_id": "brota-anagabriela",
+    "storage_bucket": "brota-anagabriela.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:982794607693:android:c63b5b00eea2656e9b1004",
+        "android_client_info": {
+          "package_name": "com.anagabrielaguevaramartinez.brota"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDo2QGCTi3qPxrb_1ShZ272iyQRi7vX7EI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

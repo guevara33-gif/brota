@@ -1,0 +1,70 @@
+rules_version = '2';
+
+// Brota — reglas de seguridad (mínimo privilegio, OWASP MASVS-AUTH / MASVS-STORAGE).
+// Cada usuario solo puede leer y escribir sus propios datos.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function validName(n) {
+      return n is string && n.matches("^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ .'-]{2,30}$");
+    }
+
+    function validHabitName(n) {
+      return n is string && n.matches("^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ .,'!¡?¿()-]{2,40}$");
+    }
+
+    function validHabitFields(d) {
+      return validHabitName(d.name)
+        && d.iconIndex is int && d.iconIndex >= 0 && d.iconIndex <= 11
+        && d.colorIndex is int && d.colorIndex >= 0 && d.colorIndex <= 7
+        && d.weeklyGoal is int && d.weeklyGoal >= 1 && d.weeklyGoal <= 7
+        && d.completedDates is list && d.completedDates.size() <= 130;
+    }
+
+    // Perfil: users/{uid}
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['uid', 'displayName', 'email', 'createdAt'])
+        && request.resource.data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt'])
+        && request.resource.data.uid == uid
+        && validName(request.resource.data.displayName)
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.createdAt is timestamp;
+
+      // Solo se permite cambiar el nombre visible.
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName'])
+        && validName(request.resource.data.displayName);
+
+      allow delete: if false;
+
+      // Hábitos: users/{uid}/habits/{habitId}
+      match /habits/{habitId} {
+        allow read, delete: if isOwner(uid);
+
+        allow create: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['name', 'iconIndex', 'colorIndex', 'weeklyGoal', 'completedDates', 'createdAt'])
+          && request.resource.data.keys().hasAll(['name', 'iconIndex', 'colorIndex', 'weeklyGoal', 'completedDates', 'createdAt'])
+          && validHabitFields(request.resource.data)
+          && request.resource.data.completedDates.size() == 0
+          && request.resource.data.createdAt == request.time;
+
+        allow update: if isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['name', 'iconIndex', 'colorIndex', 'weeklyGoal', 'completedDates'])
+          && validHabitFields(request.resource.data);
+      }
+    }
+
+    // Todo lo demás queda denegado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
